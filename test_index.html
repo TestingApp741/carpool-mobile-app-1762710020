@@ -1,0 +1,389 @@
+<body>
+  <main role="main" aria-label="Carpool App Smoke Test">
+    <h1>Carpool App Smoke Test</h1>
+    <section aria-labelledby="user-auth-section">
+      <h2 id="user-auth-section">User Authentication</h2>
+      <form id="auth-form" aria-describedby="auth-desc" novalidate>
+        <p id="auth-desc">Simulate user login with email and password.</p>
+        <label for="email-input">Email:</label>
+        <input type="email" id="email-input" name="email" required autocomplete="username" aria-required="true" />
+        <label for="password-input">Password:</label>
+        <input type="password" id="password-input" name="password" required autocomplete="current-password" aria-required="true" />
+        <fieldset>
+          <legend>Role</legend>
+          <label><input type="radio" name="role" value="driver" checked /> Driver</label>
+          <label><input type="radio" name="role" value="passenger" /> Passenger</label>
+        </fieldset>
+        <button type="submit" aria-live="polite">Login</button>
+        <div id="auth-feedback" role="alert" aria-live="assertive" style="min-height:1.5em;"></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="ride-offer-section" hidden>
+      <h2 id="ride-offer-section">Create Ride Offer (Driver)</h2>
+      <form id="ride-offer-form" aria-describedby="ride-offer-desc" novalidate>
+        <p id="ride-offer-desc">Enter details to create a new ride offer.</p>
+        <label for="origin-input">Origin:</label>
+        <input type="text" id="origin-input" name="origin" required aria-required="true" />
+        <label for="destination-input">Destination:</label>
+        <input type="text" id="destination-input" name="destination" required aria-required="true" />
+        <label for="date-input">Date:</label>
+        <input type="date" id="date-input" name="date" required aria-required="true" />
+        <label for="time-input">Time:</label>
+        <input type="time" id="time-input" name="time" required aria-required="true" />
+        <label for="seats-input">Available Seats:</label>
+        <input type="number" id="seats-input" name="seats" min="1" max="10" value="1" required aria-required="true" />
+        <label for="price-input">Price (optional):</label>
+        <input type="number" id="price-input" name="price" min="0" step="0.01" />
+        <label for="vehicle-input">Vehicle Details:</label>
+        <input type="text" id="vehicle-input" name="vehicle" required aria-required="true" />
+        <button type="submit" aria-live="polite">Create Offer</button>
+        <div id="ride-offer-feedback" role="alert" aria-live="assertive" style="min-height:1.5em;"></div>
+      </form>
+    </section>
+
+    <section aria-labelledby="ride-search-section" hidden>
+      <h2 id="ride-search-section">Search Rides (Passenger)</h2>
+      <form id="ride-search-form" aria-describedby="ride-search-desc" novalidate>
+        <p id="ride-search-desc">Filter rides by location, date, time, and price range.</p>
+        <label for="search-origin-input">Origin:</label>
+        <input type="text" id="search-origin-input" name="search-origin" />
+        <label for="search-destination-input">Destination:</label>
+        <input type="text" id="search-destination-input" name="search-destination" />
+        <label for="search-date-input">Date:</label>
+        <input type="date" id="search-date-input" name="search-date" />
+        <label for="search-time-input">Time:</label>
+        <input type="time" id="search-time-input" name="search-time" />
+        <label for="search-price-min-input">Min Price:</label>
+        <input type="number" id="search-price-min-input" name="search-price-min" min="0" step="0.01" />
+        <label for="search-price-max-input">Max Price:</label>
+        <input type="number" id="search-price-max-input" name="search-price-max" min="0" step="0.01" />
+        <button type="submit" aria-live="polite">Search</button>
+        <div id="ride-search-feedback" role="alert" aria-live="assertive" style="min-height:1.5em;"></div>
+      </form>
+      <ul id="ride-results" aria-live="polite" aria-label="Ride search results" tabindex="0"></ul>
+    </section>
+
+    <section aria-labelledby="notifications-section" hidden>
+      <h2 id="notifications-section">Notifications</h2>
+      <ul id="notifications-list" aria-live="polite" aria-relevant="additions" tabindex="0" style="min-height:4em; border:1px solid #ccc; padding:0.5em; list-style:none;"></ul>
+    </section>
+  </main>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      margin: 1rem;
+      background-color: #f9f9f9;
+      color: #222;
+      line-height: 1.5;
+    }
+    h1, h2 {
+      color: #004d99;
+    }
+    form {
+      background: #fff;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 6px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      max-width: 400px;
+    }
+    label {
+      display: block;
+      margin-top: 0.75rem;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.4rem 0.5rem;
+      margin-top: 0.25rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    fieldset {
+      margin-top: 1rem;
+      border: none;
+      padding: 0;
+    }
+    fieldset label {
+      font-weight: normal;
+      margin-right: 1rem;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    button {
+      margin-top: 1rem;
+      background-color: #007acc;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:hover,
+    button:focus {
+      background-color: #005fa3;
+      outline: none;
+    }
+    #ride-results {
+      max-width: 600px;
+      padding-left: 0;
+      margin-top: 1rem;
+    }
+    #ride-results li {
+      background: #fff;
+      margin-bottom: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.05);
+      list-style: none;
+    }
+    #notifications-list li {
+      background: #e6f0ff;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #004d99;
+    }
+  </style>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Elements
+      const authForm = document.getElementById('auth-form');
+      const authFeedback = document.getElementById('auth-feedback');
+      const rideOfferSection = document.querySelector('section[aria-labelledby="ride-offer-section"]');
+      const rideOfferForm = document.getElementById('ride-offer-form');
+      const rideOfferFeedback = document.getElementById('ride-offer-feedback');
+      const rideSearchSection = document.querySelector('section[aria-labelledby="ride-search-section"]');
+      const rideSearchForm = document.getElementById('ride-search-form');
+      const rideSearchFeedback = document.getElementById('ride-search-feedback');
+      const rideResults = document.getElementById('ride-results');
+      const notificationsSection = document.getElementById('notifications-section');
+      const notificationsList = document.getElementById('notifications-list');
+
+      // State
+      let currentUser = null;
+      let rides = [];
+
+      // Utility: sanitize text for insertion
+      function sanitize(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // Utility: show notification
+      function notify(message) {
+        const li = document.createElement('li');
+        li.textContent = message;
+        notificationsList.appendChild(li);
+        notificationsSection.hidden = false;
+        // Auto-remove after 10 seconds
+        setTimeout(() => {
+          if (li.parentNode) li.parentNode.removeChild(li);
+          if (notificationsList.children.length === 0) notificationsSection.hidden = true;
+        }, 10000);
+      }
+
+      // Authentication form submit handler
+      authForm.addEventListener('submit', e => {
+        e.preventDefault();
+        authFeedback.textContent = '';
+        const email = authForm.email.value.trim();
+        const password = authForm.password.value;
+        const role = authForm.role.value;
+
+        if (!email || !password) {
+          authFeedback.textContent = 'Please enter both email and password.';
+          return;
+        }
+        // Basic email format validation
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email)) {
+          authFeedback.textContent = 'Please enter a valid email address.';
+          return;
+        }
+
+        // Simulate login success
+        currentUser = { email, role };
+        authFeedback.textContent = `Logged in as ${sanitize(email)} (${sanitize(role)}).`;
+        notify(`User ${sanitize(email)} logged in as ${sanitize(role)}.`);
+
+        // Show relevant sections based on role
+        if (role === 'driver') {
+          rideOfferSection.hidden = false;
+          rideSearchSection.hidden = true;
+        } else {
+          rideOfferSection.hidden = true;
+          rideSearchSection.hidden = false;
+        }
+      });
+
+      // Ride offer form submit handler (driver)
+      rideOfferForm.addEventListener('submit', e => {
+        e.preventDefault();
+        rideOfferFeedback.textContent = '';
+
+        if (!currentUser || currentUser.role !== 'driver') {
+          rideOfferFeedback.textContent = 'You must be logged in as a driver to create ride offers.';
+          return;
+        }
+
+        const origin = rideOfferForm.origin.value.trim();
+        const destination = rideOfferForm.destination.value.trim();
+        const date = rideOfferForm.date.value;
+        const time = rideOfferForm.time.value;
+        const seats = parseInt(rideOfferForm.seats.value, 10);
+        const priceRaw = rideOfferForm.price.value.trim();
+        const price = priceRaw === '' ? null : parseFloat(priceRaw);
+        const vehicle = rideOfferForm.vehicle.value.trim();
+
+        if (!origin || !destination || !date || !time || !seats || !vehicle) {
+          rideOfferFeedback.textContent = 'Please fill in all required fields.';
+          return;
+        }
+        if (seats < 1 || seats > 10) {
+          rideOfferFeedback.textContent = 'Available seats must be between 1 and 10.';
+          return;
+        }
+        if (price !== null && (isNaN(price) || price < 0)) {
+          rideOfferFeedback.textContent = 'Price must be a positive number or left empty.';
+          return;
+        }
+
+        // Create ride offer object
+        const rideOffer = {
+          id: Date.now().toString(),
+          driverEmail: currentUser.email,
+          origin,
+          destination,
+          date,
+          time,
+          seats,
+          price,
+          vehicle,
+          passengers: []
+        };
+        rides.push(rideOffer);
+        rideOfferFeedback.textContent = 'Ride offer created successfully.';
+        notify(`New ride offer created from ${sanitize(origin)} to ${sanitize(destination)} on ${sanitize(date)} at ${sanitize(time)}.`);
+
+        // Reset form
+        rideOfferForm.reset();
+        rideOfferForm.seats.value = '1';
+      });
+
+      // Ride search form submit handler (passenger)
+      rideSearchForm.addEventListener('submit', e => {
+        e.preventDefault();
+        rideSearchFeedback.textContent = '';
+        rideResults.innerHTML = '';
+
+        if (!currentUser || currentUser.role !== 'passenger') {
+          rideSearchFeedback.textContent = 'You must be logged in as a passenger to search rides.';
+          return;
+        }
+
+        const originFilter = rideSearchForm['search-origin'].value.trim().toLowerCase();
+        const destinationFilter = rideSearchForm['search-destination'].value.trim().toLowerCase();
+        const dateFilter = rideSearchForm['search-date'].value;
+        const timeFilter = rideSearchForm['search-time'].value;
+        const priceMinRaw = rideSearchForm['search-price-min'].value.trim();
+        const priceMaxRaw = rideSearchForm['search-price-max'].value.trim();
+        const priceMin = priceMinRaw === '' ? null : parseFloat(priceMinRaw);
+        const priceMax = priceMaxRaw === '' ? null : parseFloat(priceMaxRaw);
+
+        if ((priceMin !== null && isNaN(priceMin)) || (priceMax !== null && isNaN(priceMax))) {
+          rideSearchFeedback.textContent = 'Price filters must be valid numbers.';
+          return;
+        }
+        if (priceMin !== null && priceMax !== null && priceMin > priceMax) {
+          rideSearchFeedback.textContent = 'Min price cannot be greater than max price.';
+          return;
+        }
+
+        // Filter rides
+        const filteredRides = rides.filter(ride => {
+          if (originFilter && !ride.origin.toLowerCase().includes(originFilter)) return false;
+          if (destinationFilter && !ride.destination.toLowerCase().includes(destinationFilter)) return false;
+          if (dateFilter && ride.date !== dateFilter) return false;
+          if (timeFilter && ride.time !== timeFilter) return false;
+          if (priceMin !== null && (ride.price === null || ride.price < priceMin)) return false;
+          if (priceMax !== null && (ride.price === null || ride.price > priceMax)) return false;
+          return ride.seats > ride.passengers.length;
+        });
+
+        if (filteredRides.length === 0) {
+          rideSearchFeedback.textContent = 'No rides found matching your criteria.';
+          return;
+        }
+
+        // Render results
+        filteredRides.forEach(ride => {
+          const li = document.createElement('li');
+          li.tabIndex = 0;
+          li.setAttribute('role', 'button');
+          li.setAttribute('aria-pressed', 'false');
+          li.style.cursor = 'pointer';
+          li.innerHTML = `
+            <strong>From:</strong> ${sanitize(ride.origin)}<br/>
+            <strong>To:</strong> ${sanitize(ride.destination)}<br/>
+            <strong>Date:</strong> ${sanitize(ride.date)} <strong>Time:</strong> ${sanitize(ride.time)}<br/>
+            <strong>Seats Available:</strong> ${ride.seats - ride.passengers.length}<br/>
+            <strong>Price:</strong> ${ride.price !== null ? '$' + ride.price.toFixed(2) : 'Free'}<br/>
+            <strong>Vehicle:</strong> ${sanitize(ride.vehicle)}<br/>
+            <button type="button" aria-label="Request to join ride from ${sanitize(ride.origin)} to ${sanitize(ride.destination)}">Request to Join</button>
+          `;
+
+          // Request to join button handler
+          const requestBtn = li.querySelector('button');
+          requestBtn.addEventListener('click', () => {
+            if (ride.passengers.includes(currentUser.email)) {
+              notify('You have already requested to join this ride.');
+              return;
+            }
+            if (ride.seats <= ride.passengers.length) {
+              notify('No seats available for this ride.');
+              return;
+            }
+            ride.passengers.push(currentUser.email);
+            notify(`Request sent to driver for ride from ${ride.origin} to ${ride.destination}.`);
+            requestBtn.disabled = true;
+            requestBtn.textContent = 'Requested';
+            requestBtn.setAttribute('aria-label', 'Request sent');
+          });
+
+          rideResults.appendChild(li);
+        });
+      });
+
+      // Accessibility: keyboard support for ride results buttons
+      rideResults.addEventListener('keydown', e => {
+        if (e.target.tagName === 'LI' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          const btn = e.target.querySelector('button');
+          if (btn && !btn.disabled) btn.click();
+        }
+      });
+
+      // Initialize notifications section hidden
+      notificationsSection.hidden = true;
+    })();
+  </script>
+</body>
